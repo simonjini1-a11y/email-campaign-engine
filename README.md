@@ -6,7 +6,7 @@ A multi-brand, multi-language marketing campaign engine with UTM tracking, black
 
 A small, self-contained example of a pattern I use in production: sending a multi-brand, multi-language marketing campaign with per-click UTM tracking, unsubscribe/blacklist handling, and rate-limited sending — end to end, with no human touching the send button.
 
-This repo uses fictional brands, fictional email addresses and a mocked mail sender. **No company, customer, or employee data of any kind.** It's a clean-room recreation of the architecture behind a real system I built and operate across 3 brands and 2 languages (Hebrew/English), ~100+ campaigns and 85,000+ sends, with UTM tracking on every link.
+This repo uses fictional brands, fictional email addresses and a mocked mail sender. **No company, customer, or employee data of any kind.** It's a clean-room recreation of the architecture behind a real system I built and operate across multiple brands and languages (Hebrew/English), with a large volume of campaigns and sends tracked, UTM tracking on every link.
 
 ## Architecture
 
