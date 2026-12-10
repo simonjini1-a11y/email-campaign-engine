@@ -48,4 +48,4 @@ This is not the production code. It sends no real email (the sender is a mock th
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+All rights reserved — see [LICENSE](LICENSE). This is a public portfolio demo; viewing is welcome, but reuse requires permission.
