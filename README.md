@@ -1,5 +1,9 @@
 # Email Campaign Engine (sample)
 
+A multi-brand, multi-language marketing campaign engine with UTM tracking, blacklist handling, and paced sending, with no human touching the send button.
+
+## Overview
+
 A small, self-contained example of a pattern I use in production: sending a multi-brand, multi-language marketing campaign with per-click UTM tracking, unsubscribe/blacklist handling, and rate-limited sending — end to end, with no human touching the send button.
 
 This repo uses fictional brands, fictional email addresses and a mocked mail sender. **No company, customer, or employee data of any kind.** It's a clean-room recreation of the architecture behind a real system I built and operate across 3 brands and 2 languages (Hebrew/English), ~100+ campaigns and 85,000+ sends, with UTM tracking on every link.
@@ -16,7 +20,7 @@ recipients -> campaign id (`utm_links.py`) -> blacklist filter (`blacklist.py`) 
 4. **`sender.py`** — a mocked mail sender with the same shape as a real SMTP/Outlook send: one call per recipient, paced in batches so a real mail server wouldn't throttle or flag the sending account.
 5. **`campaign.py`** — the orchestrator: filter the blacklist, tag the links, compose the body, send, and report what happened.
 
-## What is production-grade here
+## Key features (what's production-grade here)
 
 The interesting part of a campaign engine isn't sending an email — it's not sending the *same* email to someone twice, not sending it to someone who opted out, and being able to answer "which campaign drove this click?" six months later. That's what `blacklist.py` and `utm_links.py` are for.
 
@@ -25,6 +29,10 @@ The interesting part of a campaign engine isn't sending an email — it's not se
 - Per-brand, per-language composition with RTL support for Hebrew (`composer.py`)
 - Send pacing in batches (`sender.py`)
 - Tests covering UTM tagging, blacklist and RTL (`tests/test_campaign.py`)
+
+## Tech stack
+
+Python 3, standard library only (no external runtime dependencies). `pytest` for tests. Mocked mail sender in place of the real SMTP/Outlook integration used in production.
 
 ## Run it
 
