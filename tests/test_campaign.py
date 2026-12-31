@@ -4,6 +4,7 @@ Self-test suite for the campaign engine demo.
 
 import sys
 import os
+from urllib.parse import urlparse, parse_qsl
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -82,6 +83,43 @@ def test_campaign_run_skips_blacklisted_and_sends_rest(tmp_path):
     assert result.blocked == 1
     assert len(sender.sent_log) == 1
     assert sender.sent_log[0]["to"] == "a@example.com"
+
+
+def test_unsubscribe_link_survives_plus_addressing(tmp_path):
+    """A '+' in an email (e.g. gmail sub-addressing) must round-trip through the
+    unsubscribe link unchanged -- not get silently turned into a space by the
+    query-string encoding, which would make a recipient's opt-out click record
+    the wrong address and leave the real one still receiving campaigns."""
+    bl = Blacklist(path=str(tmp_path / "bl.txt"))
+    sender = MockMailSender()
+    captured_html = {}
+
+    original_send = sender.send
+
+    def capturing_send(to_email, subject, html_body):
+        captured_html[to_email] = html_body
+        original_send(to_email, subject, html_body)
+
+    sender.send = capturing_send
+    engine = CampaignEngine(bl, sender)
+    brand = Brand(name="Acme Labs", language="en", homepage="https://example.com")
+
+    plus_email = "alice+tag@buyer.example"
+    engine.run(
+        brand=brand,
+        slug="autumn",
+        subject="Sale",
+        body_html="<p><a href='{link}'>shop</a></p>",
+        link_url="https://example.com/catalog",
+        recipients=[plus_email],
+    )
+
+    html = captured_html[plus_email]
+    start = html.rindex("href='")  # the unsubscribe link is the last href in the body
+    end = html.index("'", start + len("href='"))
+    unsub_url = html[start + len("href='") : end]
+    parsed_email = dict(parse_qsl(urlparse(unsub_url).query))["email"]
+    assert parsed_email == plus_email
 
 
 if __name__ == "__main__":
