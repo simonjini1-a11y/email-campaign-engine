@@ -5,6 +5,7 @@ per brand/language, and send in rate-limited batches.
 """
 
 from dataclasses import dataclass
+from urllib.parse import quote
 
 from utm_links import make_campaign_id, with_utm
 from blacklist import Blacklist
@@ -47,7 +48,9 @@ class CampaignEngine:
         final_subject = compose_subject(brand, subject)
         sent_count = 0
         for email in allowed:
-            unsub_url = with_utm(f"{unsubscribe_base_url}?email={email}", campaign_id=campaign_id)
+            unsub_url = with_utm(
+                f"{unsubscribe_base_url}?email={quote(email, safe='')}", campaign_id=campaign_id
+            )
             html = compose_html(brand, tagged_body, unsub_url)
             self._sender.send(email, final_subject, html)
             sent_count += 1
